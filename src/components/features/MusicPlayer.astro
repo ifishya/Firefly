@@ -131,6 +131,8 @@ const widgetId =
 <div class="playlist-drawer grid transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] grid-rows-[0fr] opacity-0">
     <div class="overflow-hidden min-h-0">
             <div class="mt-2 pt-2 border-t border-neutral-100 dark:border-white/5 mx-1">
+            <!-- 分类标签（由 MusicPlayerView 根据 playlist 的 category 动态生成） -->
+            <div class="music-category-tabs hidden flex-wrap gap-1 pb-2" role="tablist" aria-label={i18n(I18nKey.musicPlaylist)}></div>
             <div class="playlist-container max-h-48 overflow-y-auto custom-scrollbar pr-1 pb-1 relative" role="listbox" aria-label={i18n(I18nKey.musicPlaylist)}>
                 <!-- Items -->
             </div>

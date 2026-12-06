@@ -25,6 +25,7 @@ const localPlaylist =
 							? song.lrc
 							: url(song.lrc)
 						: undefined,
+					category: song.category || "",
 				};
 			})
 		: [];

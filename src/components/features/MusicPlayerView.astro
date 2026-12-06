@@ -127,6 +127,7 @@ const viewConfigStr = JSON.stringify({
             btnDrawer: widget.querySelector('.btn-drawer-toggle'),
             playlistDrawer: widget.querySelector('.playlist-drawer'),
             playlistContainer: widget.querySelector('.playlist-container'),
+            categoryTabs: widget.querySelector('.music-category-tabs'),
             itemTemplate: document.getElementById('playlist-item-template')
         };
 
@@ -148,6 +149,10 @@ const viewConfigStr = JSON.stringify({
             progressPointerId: null,
             isDraggingVolume: false,
             vs: {
+                all: [],
+                view: [],
+                viewReal: [],
+                category: 'all',
                 playlist: [],
                 currentIndex: -1,
                 renderedStart: -1,
@@ -305,7 +310,9 @@ const viewConfigStr = JSON.stringify({
 
         function vsCreateItemEl(idx) {
             var vs = local.vs;
-            var track = vs.playlist[idx];
+            var track = vs.view[idx];
+            var realIdx = vs.viewReal[idx];
+            if (!track) return document.createDocumentFragment();
             var clone = ui.itemTemplate.content.cloneNode(true);
             var itemEl = clone.querySelector('.playlist-item');
             var img = clone.querySelector('.item-cover');
@@ -315,12 +322,13 @@ const viewConfigStr = JSON.stringify({
             img.src = track.pic || '';
             img.alt = track.name + ' - ' + track.artist;
             title.innerText = track.name;
-            artist.innerText = track.artist;
+            artist.innerText = track.category ? (track.artist + ' · ' + track.category) : track.artist;
 
             itemEl.dataset.index = idx;
+            itemEl.dataset.real = realIdx;
             itemEl.setAttribute('role', 'option');
             itemEl.setAttribute('aria-label', track.name + ' - ' + track.artist);
-            itemEl.onclick = function () { mgr.playTrackByIndex(idx); };
+            itemEl.onclick = function () { mgr.playTrackByIndex(realIdx); };
 
             // Absolute positioning for virtual scroll
             itemEl.style.position = 'absolute';
@@ -329,7 +337,7 @@ const viewConfigStr = JSON.stringify({
             itemEl.style.top = (idx * ITEM_H) + 'px';
             itemEl.style.height = ITEM_H + 'px';
 
-            if (idx === vs.currentIndex) {
+            if (realIdx === vs.currentIndex) {
                 vsApplyActiveStyle(itemEl, true);
             }
             return clone;
@@ -337,13 +345,13 @@ const viewConfigStr = JSON.stringify({
 
         function vsCommitRange() {
             var vs = local.vs;
-            if (vs.playlist.length === 0 || !vs.drawerOpen) return;
+            if (vs.view.length === 0 || !vs.drawerOpen) return;
 
             var container = ui.playlistContainer;
             var scrollTop = container.scrollTop;
             var viewHeight = container.clientHeight;
             var start = Math.max(0, Math.floor(scrollTop / ITEM_H) - OVERSCAN);
-            var end = Math.min(vs.playlist.length, Math.ceil((scrollTop + viewHeight) / ITEM_H) + OVERSCAN);
+            var end = Math.min(vs.view.length, Math.ceil((scrollTop + viewHeight) / ITEM_H) + OVERSCAN);
 
             if (start === vs.renderedStart && end === vs.renderedEnd) return;
 
@@ -401,41 +409,115 @@ const viewConfigStr = JSON.stringify({
         }
 
         function vsSetContainerHeight() {
-            ui.playlistContainer.style.height = (local.vs.playlist.length * ITEM_H) + 'px';
+            ui.playlistContainer.style.height = (local.vs.view.length * ITEM_H) + 'px';
         }
 
-        function renderPlaylist(playlist, currentIndex) {
+        // 当前分类在 view 中的下标（-1 表示不在当前分类里）
+        function viewIndexByReal(realIndex) {
             var vs = local.vs;
-            vs.playlist = playlist;
-            vs.currentIndex = currentIndex;
+            for (var i = 0; i < vs.viewReal.length; i++) {
+                if (vs.viewReal[i] === realIndex) return i;
+            }
+            return -1;
+        }
+
+        function buildCategoryTabs() {
+            var vs = local.vs;
+            if (!ui.categoryTabs) return;
+
+            var seen = {};
+            var cats = [];
+            vs.all.forEach(function (t) {
+                var c = (t.category || '').trim();
+                if (c && !seen[c]) { seen[c] = 1; cats.push(c); }
+            });
+
+            ui.categoryTabs.innerHTML = '';
+            if (cats.length === 0) {
+                ui.categoryTabs.classList.add('hidden');
+                vs.category = 'all';
+                return;
+            }
+            ui.categoryTabs.classList.remove('hidden');
+
+            var items = [{ key: 'all', label: '全部' }];
+            cats.forEach(function (c) { items.push({ key: c, label: c }); });
+            if (!items.some(function (it) { return it.key === vs.category; })) vs.category = 'all';
+
+            items.forEach(function (it) {
+                var active = it.key === vs.category;
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'music-category-tab px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors border ' +
+                    (active
+                        ? 'bg-(--primary) text-white border-transparent'
+                        : 'border-neutral-200 dark:border-white/10 text-neutral-500 dark:text-neutral-400 hover:text-(--primary) hover:border-(--primary)/40');
+                btn.dataset.key = it.key;
+                btn.setAttribute('role', 'tab');
+                btn.setAttribute('aria-selected', active ? 'true' : 'false');
+                btn.innerText = it.label;
+                btn.onclick = function () {
+                    if (vs.category === it.key) return;
+                    vs.category = it.key;
+                    buildCategoryTabs();
+                    applyCategoryFilter();
+                };
+                ui.categoryTabs.appendChild(btn);
+            });
+        }
+
+        function applyCategoryFilter() {
+            var vs = local.vs;
+            vs.view = [];
+            vs.viewReal = [];
+            vs.all.forEach(function (t, i) {
+                if (vs.category === 'all' || (t.category || '') === vs.category) {
+                    vs.view.push(t);
+                    vs.viewReal.push(i);
+                }
+            });
+
             vs.renderedStart = -1;
             vs.renderedEnd = -1;
             vs.renderedEls = {};
             vs.drawerOpen = ui.playlistDrawer.style.gridTemplateRows === '1fr';
             ui.playlistContainer.innerHTML = '';
+            ui.playlistContainer.scrollTop = 0;
             if (vs.drawerOpen) {
                 vsSetContainerHeight();
                 vsCommitRange();
             }
         }
 
+        function renderPlaylist(playlist, currentIndex) {
+            var vs = local.vs;
+            vs.all = playlist;
+            vs.playlist = playlist;
+            vs.currentIndex = currentIndex;
+            buildCategoryTabs();
+            applyCategoryFilter();
+        }
+
         function updatePlaylistActiveUI(currentIndex) {
             var vs = local.vs;
-            var oldIndex = vs.currentIndex;
             vs.currentIndex = currentIndex;
 
-            if (vs.renderedEls[oldIndex]) {
-                vsApplyActiveStyle(vs.renderedEls[oldIndex], false);
-            }
+            // 清掉所有已渲染条目的高亮：分类切换后旧下标的 DOM 可能已经不属于当前歌曲
+            Object.keys(vs.renderedEls).forEach(function (k) {
+                vsApplyActiveStyle(vs.renderedEls[k], false);
+            });
 
-            if (currentIndex >= 0 && currentIndex < vs.playlist.length) {
-                if (currentIndex < vs.renderedStart || currentIndex >= vs.renderedEnd) {
-                    ui.playlistContainer.scrollTop = currentIndex * ITEM_H;
-                    vsCommitRange();
-                }
-                if (vs.renderedEls[currentIndex]) {
-                    vsApplyActiveStyle(vs.renderedEls[currentIndex], true);
-                }
+            if (currentIndex < 0) return;
+
+            var vi = viewIndexByReal(currentIndex);
+            if (vi < 0) return; // 当前歌曲不在选中的分类里，不高亮
+
+            if (vi < vs.renderedStart || vi >= vs.renderedEnd) {
+                ui.playlistContainer.scrollTop = vi * ITEM_H;
+                vsCommitRange();
+            }
+            if (vs.renderedEls[vi]) {
+                vsApplyActiveStyle(vs.renderedEls[vi], true);
             }
         }
 
@@ -885,7 +967,7 @@ const viewConfigStr = JSON.stringify({
                 local.vs.drawerOpen = true;
 
                 // Render playlist after drawer transition settles
-                if (local.vs.playlist.length > 0) {
+                if (local.vs.view.length > 0) {
                     requestAnimationFrame(function () {
                         vsSetContainerHeight();
                         vsCommitRange();

@@ -50,6 +50,7 @@ export type MusicPlayerConfig = {
 			url: string; // 音乐文件路径（相对于 public 目录）
 			cover?: string; // 封面图片路径（相对于 public 目录）
 			lrc?: string; // 歌词内容，支持 LRC 格式
+			category?: string; // 分类（用于播放列表顶部的分类标签筛选）
 		}>;
 	};
 };
