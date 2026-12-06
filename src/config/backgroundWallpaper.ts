@@ -37,30 +37,39 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 	 */
 	src: {
 		// 桌面背景图片（支持单张或多张随机）
-		// desktop: "assets/images/DesktopWallpaper/d1.avif",
+		// 两张图每次刷新随机显示一张；要改成轮播请把下面 common.carousel.enable 设为 true
 		desktop: [
-			"assets/images/DesktopWallpaper/d1.avif",
-			"assets/images/DesktopWallpaper/d2.avif",
-			"assets/images/DesktopWallpaper/d3.avif",
-			"assets/images/DesktopWallpaper/d4.avif",
-			"assets/images/DesktopWallpaper/d5.avif",
-			"assets/images/DesktopWallpaper/d6.avif",
+			"assets/images/DesktopWallpaper/freedom.avif",
+			"assets/images/DesktopWallpaper/flower-sea.avif",
 		],
 		// 移动背景图片（支持单张或多张随机）
-		// mobile: "assets/images/MobileWallpaper/m1.avif",
+		// 由对应的桌面图居中裁成 3:4 竖版，避免 16:9 直接硬裁
 		mobile: [
-			"assets/images/MobileWallpaper/m1.avif",
-			"assets/images/MobileWallpaper/m2.avif",
-			"assets/images/MobileWallpaper/m3.avif",
-			"assets/images/MobileWallpaper/m4.avif",
-			"assets/images/MobileWallpaper/m5.avif",
-			"assets/images/MobileWallpaper/m6.avif",
+			"assets/images/MobileWallpaper/freedom-mobile.avif",
+			"assets/images/MobileWallpaper/flower-sea-mobile.avif",
 		],
+		// 原示例壁纸（保留以便随时换回）
+		// desktop: [
+		// 	"assets/images/DesktopWallpaper/d1.avif",
+		// 	"assets/images/DesktopWallpaper/d2.avif",
+		// 	"assets/images/DesktopWallpaper/d3.avif",
+		// 	"assets/images/DesktopWallpaper/d4.avif",
+		// 	"assets/images/DesktopWallpaper/d5.avif",
+		// 	"assets/images/DesktopWallpaper/d6.avif",
+		// ],
+		// mobile: [
+		// 	"assets/images/MobileWallpaper/m1.avif",
+		// 	"assets/images/MobileWallpaper/m2.avif",
+		// 	"assets/images/MobileWallpaper/m3.avif",
+		// 	"assets/images/MobileWallpaper/m4.avif",
+		// 	"assets/images/MobileWallpaper/m5.avif",
+		// 	"assets/images/MobileWallpaper/m6.avif",
+		// ],
 		// 背景视频播放地址
 		// 支持单个视频路径（字符串）或多个视频循环（数组，参考上面壁纸配置）
 		// 支持远程视频URL，本地视频请放在 public/assets/videos/ 目录下
-		// playerUrl: "/assets/videos/firefly.mp4",
-		playerUrl: "https://bed.twoleaf.cn/file/1785658612716_firefly.mp4",
+		// 本地视频放在 public/assets/videos/ 下，路径以 / 开头
+		playerUrl: "/assets/videos/bg.mp4",
 	},
 	// 横幅壁纸和全屏壁纸共享配置
 	common: {

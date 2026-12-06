@@ -81,6 +81,10 @@ const tLoadError = i18n(I18nKey.videoLoadError);
 		if (video.getAttribute("data-player-init")) return;
 		video.setAttribute("data-player-init", "true");
 
+		// 单个视频：播完无缝循环（背景视频不该停住）；
+		// 多视频仍走 ended 事件，按 order/random 切下一条
+		video.loop = !isMultiple;
+
 		var isPlaying = false;
 		var currentIndex = 0;
 		var errorCount = 0;
