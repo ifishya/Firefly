@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>FISH Blog · 管理后台</title>
+		<link rel="stylesheet" href="/style.css" />
+	</head>
+	<body>
+		<div class="app">
+			<aside class="sidebar">
+				<div class="brand">
+					<div class="logo">F</div>
+					<div>
+						<div class="brand-title">FISH Blog</div>
+						<div class="brand-sub">本地管理后台</div>
+					</div>
+				</div>
+
+				<nav class="nav">
+					<button class="nav-item active" data-pane="dashboard">
+						<span class="ico">◧</span> 看板
+					</button>
+					<button class="nav-item" data-pane="moments">
+						<span class="ico">✎</span> 说说
+					</button>
+					<button class="nav-item" data-pane="posts">
+						<span class="ico">▤</span> 文章
+					</button>
+					<button class="nav-item" data-pane="albums">
+						<span class="ico">▣</span> 相册
+					</button>
+					<button class="nav-item" data-pane="publish">
+						<span class="ico">↥</span> 发布
+					</button>
+				</nav>
+
+				<div class="sidebar-foot">
+					<a href="http://localhost:4321" target="_blank" rel="noreferrer">打开站点预览 ↗</a>
+					<div class="hint">改完到「发布」页提交并推送</div>
+				</div>
+			</aside>
+
+			<main class="main">
+				<!-- 看板 -->
+				<section class="pane active" id="pane-dashboard">
+					<header class="pane-head">
+						<h1>看板</h1>
+						<button class="ghost" id="refresh-dashboard">刷新</button>
+					</header>
+
+					<div class="stats" id="stats"></div>
+
+					<div class="grid-2">
+						<div class="card">
+							<h2>仓库状态</h2>
+							<div id="git-info" class="kv"></div>
+						</div>
+						<div class="card">
+							<h2>待发布改动</h2>
+							<div id="changes" class="changes"></div>
+						</div>
+					</div>
+				</section>
+
+				<!-- 说说 -->
+				<section class="pane" id="pane-moments">
+					<header class="pane-head">
+						<h1>说说</h1>
+						<button class="ghost" id="refresh-moments">刷新</button>
+					</header>
+
+					<div class="card composer">
+						<textarea id="moment-text" rows="4" placeholder="今天想说点什么…"></textarea>
+						<div class="composer-row">
+							<input id="moment-location" placeholder="地点（可选）" />
+							<label class="check"><input type="checkbox" id="moment-pinned" /> 置顶</label>
+							<label class="file-btn">
+								＋ 图片
+								<input type="file" id="moment-image" accept="image/*" hidden />
+							</label>
+							<button class="primary" id="moment-submit">发 布</button>
+						</div>
+						<div class="hint">图片会存到 public/moments/，并自动插入 markdown</div>
+					</div>
+
+					<div id="moments-list" class="list"></div>
+				</section>
+
+				<!-- 文章 -->
+				<section class="pane" id="pane-posts">
+					<header class="pane-head">
+						<h1>文章</h1>
+						<button class="ghost" id="refresh-posts">刷新</button>
+					</header>
+					<div id="posts-list" class="list"></div>
+					<div class="card editor hidden" id="post-editor">
+						<div class="editor-head">
+							<strong id="editor-file"></strong>
+							<button class="ghost" id="editor-close">关闭</button>
+						</div>
+						<div class="field-row">
+							<label>标题<input id="edit-title" /></label>
+							<label>日期<input id="edit-date" placeholder="YYYY-MM-DD" /></label>
+						</div>
+						<div class="field-row">
+							<label>分类<input id="edit-category" /></label>
+							<label>标签（逗号分隔）<input id="edit-tags" /></label>
+						</div>
+						<label>描述<textarea id="edit-description" rows="2"></textarea></label>
+						<label>正文（Markdown）<textarea id="edit-body" rows="18" class="mono"></textarea></label>
+						<div class="composer-row">
+							<label class="check"><input type="checkbox" id="edit-draft" /> 草稿</label>
+							<button class="primary" id="editor-save">保存</button>
+							<button class="danger" id="editor-delete">删除</button>
+						</div>
+					</div>
+				</section>
+
+				<!-- 相册 -->
+				<section class="pane" id="pane-albums">
+					<header class="pane-head">
+						<h1>相册</h1>
+						<button class="ghost" id="refresh-albums">刷新</button>
+					</header>
+
+					<div class="card composer">
+						<div class="composer-row">
+							<input id="album-name" placeholder="新相册名称" />
+							<input id="album-id" placeholder="目录 ID（留空自动生成）" />
+							<input id="album-date" placeholder="日期 YYYY-MM-DD" />
+							<button class="primary" id="album-create">新建相册</button>
+						</div>
+					</div>
+
+					<div id="albums-list" class="albums"></div>
+
+					<div class="card hidden" id="album-panel">
+						<div class="editor-head">
+							<strong id="album-title"></strong>
+							<label class="file-btn">
+								＋ 上传照片
+								<input type="file" id="album-upload" accept="image/*" multiple hidden />
+							</label>
+						</div>
+						<div id="album-photos" class="photos"></div>
+					</div>
+				</section>
+
+				<!-- 发布 -->
+				<section class="pane" id="pane-publish">
+					<header class="pane-head">
+						<h1>发布</h1>
+						<button class="ghost" id="refresh-publish">刷新</button>
+					</header>
+
+					<div class="card">
+						<h2>将要提交的文件</h2>
+						<div id="publish-changes" class="changes"></div>
+						<div class="field-row">
+							<label>提交说明<input id="publish-message" placeholder="chore(content): 管理后台更新" /></label>
+						</div>
+						<div class="composer-row">
+							<button class="primary" id="publish-btn">提交并推送</button>
+							<span class="hint">= git add -A && git commit && git push，推送后 Cloudflare 自动构建</span>
+						</div>
+						<pre id="publish-log" class="log hidden"></pre>
+					</div>
+				</section>
+			</main>
+		</div>
+
+		<div id="toast" class="toast"></div>
+		<script src="/app.js"></script>
+	</body>
+</html>
